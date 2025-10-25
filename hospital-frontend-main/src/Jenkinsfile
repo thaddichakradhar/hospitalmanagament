@@ -1,0 +1,36 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/thaddichakradhar/hospital-frontend.git'
+            }
+        }
+        stage('Install Dependencies') {
+            steps {
+                sh 'npm install'
+            }
+        }
+        stage('Build') {
+            steps {
+                sh 'npm run build'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                sh '''
+                sudo rm -rf /var/www/hospital-frontend/*
+                sudo mkdir -p /var/www/hospital-frontend
+                sudo cp -r dist/* /var/www/hospital-frontend/
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "✅ Frontend Deployed Successfully!"
+        }
+    }
+}
